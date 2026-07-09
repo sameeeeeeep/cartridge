@@ -71,7 +71,7 @@ var STYLE = `
 .menu .foot { padding: 8px 10px 4px; font-size: 11px; font-weight: 500; color: #6E7C90; line-height: 1.4; }
 `;
 function mountConnect(target, opts = {}) {
-  const installUrl = opts.installUrl ?? "https://relay.dev/install";
+  const installUrl = opts.installUrl ?? "https://thelastprompt.ai/switchboard/";
   const host = document.createElement("div");
   host.style.display = "inline-block";
   const root = host.attachShadow({ mode: "open" });
@@ -370,7 +370,7 @@ var Relay = class {
     };
   }
 };
-var DEFAULT_INSTALL_URL = "https://relay.dev/install";
+var DEFAULT_INSTALL_URL = "https://thelastprompt.ai/switchboard/";
 function getRelay(opts) {
   const provider = globalThis[PROVIDER_GLOBAL];
   if (provider?.isRelay)
@@ -401,7 +401,7 @@ function whenRelayReady(timeoutMs = 3e3, opts) {
 // src/cartridge.js
 var $ = (id) => document.getElementById(id);
 var SHELF_KEY = "cartridge:shelf";
-var INSTALL_URL = "https://sameeeeeeep.github.io/switchboard/";
+var INSTALL_URL = "https://thelastprompt.ai/switchboard/";
 var relay = null;
 var cart = null;
 var generating = false;
