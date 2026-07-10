@@ -122,7 +122,11 @@ function mountConnect(target, opts = {}) {
       emitTransition(false);
       return render();
     }
-    const [user, project] = await Promise.all([r.identity(), r.context.active().catch(() => null)]);
+    const wantsContext = opts.context !== "none";
+    const [user, project] = await Promise.all([
+      r.identity(),
+      wantsContext ? r.context.active().catch(() => null) : Promise.resolve(null)
+    ]);
     if (destroyed || my !== seq)
       return;
     state = { kind: "connected", relay: r, user, project };
@@ -212,9 +216,10 @@ function mountConnect(target, opts = {}) {
       av.append(img);
     } else
       av.textContent = name.charAt(0).toUpperCase();
+    const wantsContext = opts.context !== "none";
     const who = el("div", "who");
     who.append(el("div", "hi", `Hi ${name}`));
-    who.append(el("div", "proj", project ? project.name : "No context lent"));
+    who.append(el("div", "proj", wantsContext ? project ? project.name : "No context lent" : "Connected"));
     chip.append(av, who, el("span", "caret", "\u25BE"));
     chip.onclick = (e) => {
       e.stopPropagation();
@@ -224,12 +229,14 @@ function mountConnect(target, opts = {}) {
     wrap.append(chip);
     if (menuOpen) {
       const menu = el("div", "menu");
-      menu.append(el("div", "lbl", "Working on"));
-      const row = el("button", "proj-row");
-      row.append(el("span", void 0, project ? project.name : "Choose a context"));
-      row.append(el("span", "go", project ? "Switch \u25B8" : "Choose \u25B8"));
-      row.onclick = doPick;
-      menu.append(row, el("div", "sep"));
+      if (wantsContext) {
+        menu.append(el("div", "lbl", "Working on"));
+        const row = el("button", "proj-row");
+        row.append(el("span", void 0, project ? project.name : "Choose a context"));
+        row.append(el("span", "go", project ? "Switch \u25B8" : "Choose \u25B8"));
+        row.onclick = doPick;
+        menu.append(row, el("div", "sep"));
+      }
       const dc = el("button", "item", "Disconnect this app");
       dc.onclick = doDisconnect;
       menu.append(dc);
@@ -447,6 +454,8 @@ $("dice").addEventListener("click", () => {
   $("f-vibe").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.textContent === d.vibe));
 });
 mountConnect($("chip-dock"), {
+  context: "none",
+  // no brand need — identity-only chip, no "working on" project
   scope: { models: ["sonnet"], reason: "Cartridge \u2014 generate playable mini-games on your own Claude." },
   installUrl: INSTALL_URL,
   onConnect: (r) => {
